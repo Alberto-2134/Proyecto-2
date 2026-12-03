@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <partial name="_Head" />
+    <script>
+        // Aplica el estado del menú antes de pintar (evita parpadeos)
+        try { if (localStorage.getItem('menu-contraido') === '1') document.documentElement.classList.add('menu-contraido', 'sin-transicion'); } catch (e) { }
+    </script>
+</head>
+@{
+    var autenticado = User.Identity?.IsAuthenticated == true;
+    var esAdmin = User.IsInRole(Roles.Administrador);
+    var esTutor = User.IsInRole(Roles.Tutor);
+    var rol = User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value;
+    var nombre = User.Identity?.Name ?? "";
+    var correo = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+    var iniciales = string.Concat(nombre.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpper(p[0])));
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+    string Activo(string c, string? a = null) =>
+        string.Equals(controlador, c, StringComparison.OrdinalIgnoreCase) &&
+        (a == null || string.Equals(accion, a, StringComparison.OrdinalIgnoreCase)) ? "activo" : "";
+    var seccion = controlador switch
+    {
+        "Estudiantes" or "Tutores" or "Administradores" => "Usuarios",
+        "Asignaturas" or "TutorAsignaturas" or "Diagnosticos" => "Académico",
+        "Emparejamientos" or "Seguimientos" => "Gestión",
+        "Recursos" or "Repositorios" => "Biblioteca",
+        "Account" => "Cuenta",
+        _ => "Inicio"
+    };
+}
+<body class="@(autenticado ? "" : "sin-menu")">
+    <div class="barra-carga" id="barraCarga" aria-hidden="true"></div>
+
+    <div class="app-shell">
+        @if (autenticado)
+        {
+            <aside class="sidebar" id="sidebar" aria-label="Menú principal">
+                <a class="sidebar-marca" asp-controller="Home" asp-action="Index" title="Ecosistema Académico">
+                    <partial name="_Logo" model='"menu"' />
+                    <div class="sidebar-marca-texto">
+                        <strong>Ecosistema</strong>
+                        <span>Académico</span>
+                    </div>
+                </a>
+
+                <nav class="sidebar-nav">
+                    <div class="sidebar-seccion">Principal</div>
+                    <a class="sidebar-link @Activo("Home", "Index")" asp-controller="Home" asp-action="Index" title="@(esAdmin ? "Inicio" : "Mi panel")">
+                        <i class="bi bi-grid-1x2"></i><span>@(esAdmin ? "Inicio" : "Mi panel")</span>
+                    </a>
+
+                    @if (esAdmin)
+                    {
+                        <div class="sidebar-seccion">Usuarios</div>
+                        <a class="sidebar-link @Activo("Estudiantes")" asp-controller="Estudiantes" asp-action="Index" title="Estudiantes"><i class="bi bi-people"></i><span>Estudiantes</span></a>
+                        <a class="sidebar-link @Activo("Tutores")" asp-controller="Tutores" asp-action="Index" title="Tutores"><i class="bi bi-person-badge"></i><span>Tutores</span></a>
+                        <a class="sidebar-link @Activo("Administradores")" asp-controller="Administradores" asp-action="Index" title="Administradores"><i class="bi bi-person-gear"></i><span>Administradores</span></a>
+
+                        <div class="sidebar-seccion">Académico</div>
+                        <a class="sidebar-link @Activo("Asignaturas")" asp-controller="Asignaturas" asp-action="Index" title="Asignaturas"><i class="bi bi-journal-bookmark"></i><span>Asignaturas</span></a>
+                        <a class="sidebar-link @Activo("TutorAsignaturas")" asp-controller="TutorAsignaturas" asp-action="Index" title="Tutor-Asignatura"><i class="bi bi-diagram-3"></i><span>Tutor-Asignatura</span></a>
+                        <a class="sidebar-link @Activo("Diagnosticos")" asp-controller="Diagnosticos" asp-action="Index" title="Diagnósticos"><i class="bi bi-clipboard2-pulse"></i><span>Diagnósticos</span></a>
+
+                        <div class="sidebar-seccion">Gestión</div>
+                        <a class="sidebar-link @Activo("Emparejamientos")" asp-controller="Emparejamientos" asp-action="Index" title="Emparejamientos"><i class="bi bi-link-45deg"></i><span>Emparejamientos</span></a>
+                        <a class="sidebar-link @Activo("Seguimientos")" asp-controller="Seguimientos" asp-action="Index" title="Seguimientos"><i class="bi bi-graph-up-arrow"></i><span>Seguimientos</span></a>
+
+                        <div class="sidebar-seccion">Biblioteca</div>
+                        <a class="sidebar-link @Activo("Recursos")" asp-controller="Recursos" asp-action="Index" title="Recursos"><i class="bi bi-collection"></i><span>Recursos</span></a>
+                        <a class="sidebar-link @Activo("Repositorios")" asp-controller="Repositorios" asp-action="Index" title="Repositorios"><i class="bi bi-hdd-stack"></i><span>Repositorios</span></a>
+                    }
+                    @if (esTutor)
+                    {
+                        <div class="sidebar-seccion">Tutorías</div>
+                        <a class="sidebar-link @Activo("Seguimientos")" asp-controller="Seguimientos" asp-action="Index" title="Seguimientos"><i class="bi bi-graph-up-arrow"></i><span>Seguimientos</span></a>
+                        <a class="sidebar-link @Activo("Recursos")" asp-controller="Recursos" asp-action="Index" title="Mis recursos"><i class="bi bi-collection"></i><span>Mis recursos</span></a>
+                    }
+
+                    <div class="sidebar-seccion">Cuenta</div>
+                    <a class="sidebar-link @Activo("Account", "CambiarPassword")" asp-controller="Account" asp-action="CambiarPassword" title="Cambiar contraseña"><i class="bi bi-key"></i><span>Cambiar contraseña</span></a>
+                </nav>
+
+                <div class="sidebar-pie">
+                    <div class="sidebar-usuario" title="@nombre">
+                        <span class="avatar">@iniciales</span>
+                        <div class="sidebar-usuario-texto">
+                            <strong>@nombre</strong>
+                            <span>@rol</span>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+            <div class="fondo-menu" id="fondoMenu"></div>
+        }
+
+        <div class="app-main">
+            <header class="topbar">
+                @if (autenticado)
+                {
+                    <button type="button" class="btn-icono" id="botonMenu" aria-label="Mostrar u ocultar el menú" aria-controls="sidebar" title="Menú">
+                        <i class="bi bi-layout-sidebar-inset"></i>
+                    </button>
+                }
+                else
+                {
+                    <a class="acceso-marca me-2" asp-controller="Home" asp-action="Index" style="color:inherit;">
+                        <partial name="_Logo" model='"top"' />
+                    </a>
+                }
+                <div class="topbar-titulo">
+                    <div class="migas">Ecosistema Académico<i class="bi bi-chevron-right"></i>@seccion</div>
+                    <strong>@ViewData["Title"]</strong>
+                </div>
+                <div class="topbar-acciones">
+                    <span class="fecha d-none d-lg-inline">@DateTime.Today.ToString("dddd, d 'de' MMMM", new System.Globalization.CultureInfo("es-DO"))</span>
+                    @if (autenticado)
+                    {
+                        <div class="dropdown">
+                            <button type="button" class="usuario-boton" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Menú de usuario">
+                                <span class="avatar">@iniciales</span>
+                                <span class="nombre">@nombre</span>
+                                <i class="bi bi-chevron-down"></i>
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-end" style="min-width:260px;">
+                                <div class="dropdown-cabecera">
+                                    <span class="avatar avatar-lg">@iniciales</span>
+                                    <div style="min-width:0;">
+                                        <strong>@nombre</strong>
+                                        <span>@rol@(correo != null ? " · " + correo : "")</span>
+                                    </div>
+                                </div>
+                                <a class="dropdown-item" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2"></i>@(esAdmin ? "Inicio" : "Mi panel")</a>
+                                <a class="dropdown-item" asp-controller="Account" asp-action="CambiarPassword"><i class="bi bi-key"></i>Cambiar contraseña</a>
+                                <div class="dropdown-divider"></div>
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="m-0">
+                                    <button type="submit" class="dropdown-item peligro"><i class="bi bi-box-arrow-right"></i>Cerrar sesión</button>
+                                </form>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i>Iniciar sesión</a>
+                    }
+                </div>
+            </header>
+
+            <main role="main" class="app-content">
+                @RenderBody()
+            </main>
+
+            <footer class="app-footer">
+                <span>&copy; @DateTime.Today.Year Ecosistema Académico</span>
+                <a asp-controller="Home" asp-action="Privacy">Privacidad</a>
+            </footer>
+        </div>
+    </div>
+
+    <partial name="_Alertas" />
+    <partial name="_Confirmar" />
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

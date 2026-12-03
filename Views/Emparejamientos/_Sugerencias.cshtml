@@ -1,0 +1,35 @@
+@model List<CandidatoTutor>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-warning">
+        No hay tutores disponibles para esa asignatura (sin cupo, inactivos, ya asignados a este estudiante o sin la asignatura en Tutor-Asignatura).
+    </div>
+}
+else
+{
+    <p class="small text-muted mb-2">Vista previa: el primero de la lista es el que el sistema asignaría.</p>
+    <div class="table-responsive">
+    <table class="table table-sm align-middle">
+        <thead class="table-light">
+            <tr><th>#</th><th>Tutor</th><th>Dominio</th><th>Calif.</th><th>Exp.</th><th>Cupos</th><th>Disponibilidad</th><th>Afinidad</th></tr>
+        </thead>
+        <tbody>
+        @for (int i = 0; i < Model.Count; i++)
+        {
+            var c = Model[i];
+            <tr class="@(i == 0 ? "table-success" : "")">
+                <td>@(i + 1)</td>
+                <td>@c.Nombre</td>
+                <td>@c.NivelDominio</td>
+                <td>@c.Calificacion.ToString("0.0")</td>
+                <td>@c.AniosExperiencia años</td>
+                <td>@c.CuposLibres</td>
+                <td class="small">@c.Disponibilidad</td>
+                <td><strong>@c.Puntaje.ToString("0.0")</strong></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+}

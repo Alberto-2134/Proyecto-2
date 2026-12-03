@@ -1,0 +1,34 @@
+@model List<Repositorio>
+@{ ViewData["Title"] = "Repositorios"; ViewData["Icono"] = "bi-hdd-stack"; ViewData["Descripcion"] = "Espacios donde se almacenan los recursos académicos."; }
+
+<partial name="_Encabezado" model='("Repositorios", (string?)"+ Nuevo repositorio", "repositorio")' />
+
+<div class="card card-tabla">
+<partial name="_BarraTabla" />
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tabla" data-paginar="10">
+    <thead class="table-light">
+        <tr><th>Nombre</th><th>Sede</th><th>Ubicación</th><th>Tipo</th><th>Capacidad</th><th>Responsable</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.Nombre</td>
+            <td>@a.Sede</td>
+            <td>@a.Ubicacion</td>
+            <td>@a.Tipo</td>
+            <td>@a.CapacidadGB GB</td>
+            <td>@a.Administrador?.Nombre @a.Administrador?.Apellido</td>
+            <td><span class="badge @Ui.BadgeActivo(a.Estado)">@(a.Estado ? "Activo" : "Inactivo")</span></td>
+            <td class="text-end text-nowrap"><partial name="_BotonesFila" model='(a.Id, a.Nombre, "repositorio")' /></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<div class="tabla-pie" data-paginacion-de="#tabla"></div>
+@if (!Model.Any()) { <partial name="_Vacio" model='"No hay repositorios registrados."' /> }
+</div>
+
+<partial name="_ModalesCrud" model='"el repositorio"' />

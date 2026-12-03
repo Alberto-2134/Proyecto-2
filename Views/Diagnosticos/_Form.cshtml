@@ -1,0 +1,56 @@
+@model DiagnosticoAcademico
+
+<form asp-action="Guardar" method="post" data-ajax novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="EstudianteId" class="form-label"></label>
+            <select asp-for="EstudianteId" asp-items="ViewBag.Estudiantes" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="EstudianteId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AsignaturaId" class="form-label"></label>
+            <select asp-for="AsignaturaId" asp-items="ViewBag.Asignaturas" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="AsignaturaId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="NivelRiesgo" class="form-label"></label>
+            <select asp-for="NivelRiesgo" asp-items="@(new SelectList(Catalogos.NivelesRiesgo))" class="form-select"></select>
+            <span asp-validation-for="NivelRiesgo" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Fecha" class="form-label"></label>
+            <input asp-for="Fecha" type="date" class="form-control" />
+            <span asp-validation-for="Fecha" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Fortalezas" class="form-label"></label>
+            <textarea asp-for="Fortalezas" class="form-control" rows="2" maxlength="500"></textarea>
+            <span asp-validation-for="Fortalezas" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Debilidades" class="form-label"></label>
+            <textarea asp-for="Debilidades" class="form-control" rows="2" maxlength="500"></textarea>
+            <span asp-validation-for="Debilidades" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Observaciones" class="form-label"></label>
+            <textarea asp-for="Observaciones" class="form-control" rows="2" maxlength="500"></textarea>
+            <span asp-validation-for="Observaciones" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input type="checkbox" class="form-check-input" id="asignarTutor" name="asignarTutor" value="true" @(Model.Id == 0 ? "checked" : "") />
+                <label class="form-check-label" for="asignarTutor">
+                    Si el riesgo es Medio o Alto, asignar automáticamente el mejor tutor disponible
+                </label>
+            </div>
+        </div>
+    </div>
+    <partial name="_BotonesForm" />
+</form>

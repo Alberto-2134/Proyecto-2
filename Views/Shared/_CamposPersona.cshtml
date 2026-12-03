@@ -1,0 +1,31 @@
+@model Usuario
+@* Nombre, apellido, correo y contraseña: comunes a estudiantes, tutores y administradores *@
+<div class="col-md-6">
+    <label asp-for="Nombre" class="form-label"></label>
+    <input asp-for="Nombre" class="form-control" maxlength="@Reglas.NombreMaximo" data-contador autocomplete="off" />
+    <div class="d-flex justify-content-between gap-2">
+        <span asp-validation-for="Nombre" class="text-danger small"></span>
+        <span class="contador small text-muted ms-auto text-nowrap"></span>
+    </div>
+</div>
+<div class="col-md-6">
+    <label asp-for="Apellido" class="form-label"></label>
+    <input asp-for="Apellido" class="form-control" maxlength="@Reglas.NombreMaximo" data-contador autocomplete="off" />
+    <div class="d-flex justify-content-between gap-2">
+        <span asp-validation-for="Apellido" class="text-danger small"></span>
+        <span class="contador small text-muted ms-auto text-nowrap"></span>
+    </div>
+</div>
+<div class="col-md-6">
+    <label asp-for="Correo" class="form-label"></label>
+    <input asp-for="Correo" class="form-control" maxlength="@Reglas.CorreoMaximo" placeholder="nombre@dominio.com" autocomplete="off" />
+    <span asp-validation-for="Correo" class="text-danger small"></span>
+</div>
+<div class="col-md-6">
+    <label class="form-label" for="password">Contraseña</label>
+    <input type="password" name="password" id="password" class="form-control" maxlength="@Reglas.PasswordMaximo" autocomplete="new-password" />
+    @Html.ValidationMessage("password", new { @class = "text-danger small" })
+    <div class="form-text">
+        @(Model.Id != 0 ? "Déjala vacía para no cambiarla." : $"Mínimo {Reglas.PasswordMinimo} caracteres.")
+    </div>
+</div>

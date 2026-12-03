@@ -1,0 +1,32 @@
+@model Estudiante
+
+<form asp-action="Guardar" method="post" data-ajax novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <partial name="_CamposPersona" model="Model" />
+        <div class="col-md-4">
+            <label asp-for="Matricula" class="form-label"></label>
+            <input asp-for="Matricula" class="form-control" maxlength="9" placeholder="2026-0001" />
+            <span asp-validation-for="Matricula" class="text-danger small"></span>
+        </div>
+        <partial name="_CarreraSemestre" model='(Model.Carrera, Model.Nivel, "col-md-5", "col-md-3")' />
+        <div class="col-md-3">
+            <label asp-for="Promedio" class="form-label"></label>
+            <input asp-for="Promedio" class="form-control" inputmode="decimal" />
+            <span asp-validation-for="Promedio" class="text-danger small"></span>
+        </div>
+        <div class="col-12 small text-muted">
+            El semestre se limita a la duración de la carrera. Promedio: de 0 a 100.
+            "Necesita intervención" lo calcula el sistema a partir de los diagnósticos
+            (actualmente: <strong>@(Model.NecesitaIntervencion ? "Sí" : "No")</strong>).
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input asp-for="Estado" class="form-check-input" />
+                <label asp-for="Estado" class="form-check-label">Cuenta activa</label>
+            </div>
+        </div>
+    </div>
+    <partial name="_BotonesForm" />
+</form>

@@ -1,0 +1,11 @@
+@model (int Id, string Nombre, string Entidad)
+<div class="acciones-fila">
+    <button type="button" class="btn-accion" title="Editar" aria-label="Editar @Model.Entidad"
+            data-form-url="@Url.Action("Formulario", new { id = Model.Id })" data-titulo="Editar @Model.Entidad">
+        <i class="bi bi-pencil-square"></i>
+    </button>
+    <button type="button" class="btn-accion peligro" title="Eliminar" aria-label="Eliminar @Model.Entidad"
+            data-eliminar-id="@Model.Id" data-eliminar-nombre="@Model.Nombre">
+        <i class="bi bi-trash3"></i>
+    </button>
+</div>

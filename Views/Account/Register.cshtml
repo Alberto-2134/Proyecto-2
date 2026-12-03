@@ -1,0 +1,135 @@
+@model RegisterViewModel
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Crear cuenta";
+}
+<div class="acceso-caja ancha">
+    <a class="acceso-marca marca-movil" asp-action="Login">
+        <partial name="_Logo" model='"movil"' />
+        <div><strong>Ecosistema Académico</strong><span>Plataforma de tutorías</span></div>
+    </a>
+
+    <h1 class="entrada">Crear cuenta</h1>
+    <p class="subtitulo entrada entrada-1">Regístrate como estudiante o como tutor. Todos los campos son obligatorios.</p>
+
+    <form asp-action="Register" method="post" novalidate class="entrada entrada-2">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label asp-for="Nombre" class="form-label"></label>
+                <div class="campo-icono">
+                    <i class="bi bi-person"></i>
+                    <input asp-for="Nombre" class="form-control" maxlength="@Reglas.NombreMaximo" data-contador autocomplete="given-name" />
+                </div>
+                <div class="d-flex justify-content-between gap-2">
+                    <span asp-validation-for="Nombre" class="text-danger small"></span>
+                    <span class="contador small text-muted ms-auto text-nowrap"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Apellido" class="form-label"></label>
+                <div class="campo-icono">
+                    <i class="bi bi-person"></i>
+                    <input asp-for="Apellido" class="form-control" maxlength="@Reglas.NombreMaximo" data-contador autocomplete="family-name" />
+                </div>
+                <div class="d-flex justify-content-between gap-2">
+                    <span asp-validation-for="Apellido" class="text-danger small"></span>
+                    <span class="contador small text-muted ms-auto text-nowrap"></span>
+                </div>
+            </div>
+            <div class="col-12">
+                <label asp-for="Correo" class="form-label"></label>
+                <div class="campo-icono">
+                    <i class="bi bi-envelope"></i>
+                    <input asp-for="Correo" class="form-control" maxlength="@Reglas.CorreoMaximo" placeholder="nombre@dominio.com" autocomplete="email" />
+                </div>
+                <span asp-validation-for="Correo" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="Password" class="form-label"></label>
+                <div class="campo-icono">
+                    <i class="bi bi-lock"></i>
+                    <input asp-for="Password" class="form-control" maxlength="@Reglas.PasswordMaximo" autocomplete="new-password" />
+                    <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                </div>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6">
+                <label asp-for="ConfirmPassword" class="form-label"></label>
+                <div class="campo-icono">
+                    <i class="bi bi-lock"></i>
+                    <input asp-for="ConfirmPassword" class="form-control" maxlength="@Reglas.PasswordMaximo" autocomplete="new-password" />
+                    <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+                </div>
+                <span asp-validation-for="ConfirmPassword" class="text-danger small"></span>
+            </div>
+            <div class="col-12">
+                <label asp-for="Rol" class="form-label">Quiero registrarme como</label>
+                <div class="campo-icono">
+                    <i class="bi bi-person-vcard"></i>
+                    <select asp-for="Rol" asp-items="@(new SelectList(Catalogos.RolesRegistro))" class="form-select"></select>
+                </div>
+                <span asp-validation-for="Rol" class="text-danger small"></span>
+            </div>
+
+            <div class="col-12" id="datosEstudiante">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Matricula" class="form-label"></label>
+                        <div class="campo-icono">
+                            <i class="bi bi-hash"></i>
+                            <input asp-for="Matricula" class="form-control" maxlength="9" placeholder="2026-0001" />
+                        </div>
+                        <span asp-validation-for="Matricula" class="text-danger small"></span>
+                    </div>
+                    <partial name="_CarreraSemestre" model='(Model.Carrera, Model.Nivel, "col-md-8", "col-md-4")' />
+                </div>
+            </div>
+
+            <div class="col-12" id="datosTutor">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="Especialidad" class="form-label"></label>
+                        <select asp-for="Especialidad" asp-items="@(new SelectList(Catalogos.Areas))" class="form-select">
+                            <option value="">-- Seleccione el área --</option>
+                        </select>
+                        <span asp-validation-for="Especialidad" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Disponibilidad" class="form-label"></label>
+                        <input asp-for="Disponibilidad" class="form-control" maxlength="100" placeholder="Ej: Lunes y miércoles 2-4 pm" />
+                        <span asp-validation-for="Disponibilidad" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12">
+                        <div class="alert alert-info small mb-0"><i class="bi bi-info-circle"></i><span>Tu cuenta de tutor quedará pendiente hasta que un administrador la apruebe.</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-4"><span>Registrarme</span><i class="bi bi-arrow-right"></i></button>
+    </form>
+
+    <div class="acceso-separador entrada entrada-3">¿Ya tienes una cuenta?</div>
+    <a class="btn btn-outline-secondary w-100 entrada entrada-3" asp-action="Login"><i class="bi bi-box-arrow-in-right"></i>Ya tengo cuenta</a>
+</div>
+
+@section Scripts {
+<script>
+    (function () {
+        const rol = document.getElementById('Rol');
+        function mostrar() {
+            const esEstudiante = rol.value === 'Estudiante';
+            const bloques = { datosEstudiante: esEstudiante, datosTutor: !esEstudiante };
+            for (const id in bloques) {
+                const div = document.getElementById(id);
+                div.style.display = bloques[id] ? '' : 'none';
+                // Los campos ocultos no se validan ni se envían
+                div.querySelectorAll('input, select').forEach(c => c.disabled = !bloques[id]);
+            }
+        }
+        rol.addEventListener('change', mostrar);
+        mostrar();
+    })();
+</script>
+}

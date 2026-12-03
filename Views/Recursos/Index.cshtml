@@ -1,0 +1,43 @@
+@model List<RecursoAcademico>
+@{
+    var esTutor = User.IsInRole(Roles.Tutor);
+    ViewData["Title"] = esTutor ? "Mis recursos" : "Recursos"; ViewData["Icono"] = "bi-collection"; ViewData["Descripcion"] = esTutor ? "Materiales que has publicado para tus asignaturas." : "Guías, videos y materiales de apoyo por asignatura.";
+}
+
+<partial name="_Encabezado" model='(esTutor ? "Mis recursos académicos" : "Recursos académicos", (string?)"+ Nuevo recurso", "recurso")' />
+
+<div class="card card-tabla">
+<partial name="_BarraTabla" />
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tabla" data-paginar="10">
+    <thead class="table-light">
+       <tr><th>Título</th><th>Tipo</th><th>Asignatura</th><th>Repositorio</th>@if (!esTutor){<th>Autor</th>}<th>Fecha</th><th>Estado</th><th>Enlace</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td><span class="celda-principal">@a.Titulo</span></td>
+            <td><span class="badge bg-secondary">@a.Tipo</span></td>
+            <td>@a.Asignatura?.Nombre</td>
+            <td>@a.Repositorio?.Nombre</td>
+            @if (!esTutor) { <td>@a.Tutor?.Nombre @a.Tutor?.Apellido</td> }
+            <td>@a.FechaSubida.ToString("dd/MM/yyyy")</td>
+            <td><span class="badge @Ui.BadgeActivo(a.Estado)">@(a.Estado ? "Disponible" : "Oculto")</span></td>
+            <td>
+                @if (a.UrlRuta.StartsWith("http"))
+                {
+                    <a class="btn-accion" href="@a.UrlRuta" target="_blank" rel="noopener" title="Abrir recurso" aria-label="Abrir @a.Titulo"><i class="bi bi-box-arrow-up-right"></i></a>
+                }
+            </td>
+            <td class="text-end text-nowrap"><partial name="_BotonesFila" model='(a.Id, a.Titulo, "recurso")' /></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<div class="tabla-pie" data-paginacion-de="#tabla"></div>
+@if (!Model.Any()) { <partial name="_Vacio" model='"No hay recursos registrados."' /> }
+</div>
+
+<partial name="_ModalesCrud" model='"el recurso"' />

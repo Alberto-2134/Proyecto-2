@@ -1,0 +1,23 @@
+@model (string Titulo, string? BotonNuevo, string Entidad)
+@* Encabezado de módulo. Opcional: ViewData["Icono"] (bootstrap-icons) y ViewData["Descripcion"]. *@
+<div class="pagina-encabezado">
+    <div class="pagina-encabezado-titulo">
+        <span class="pagina-icono"><i class="bi @(ViewData["Icono"] ?? "bi-grid")"></i></span>
+        <div>
+            <h1>@Model.Titulo</h1>
+            @if (ViewData["Descripcion"] is string descripcion)
+            {
+                <p>@descripcion</p>
+            }
+        </div>
+    </div>
+    @if (Model.BotonNuevo != null)
+    {
+        <div class="pagina-acciones">
+            <button type="button" class="btn btn-primary text-nowrap"
+                    data-form-url="@Url.Action("Formulario")" data-titulo="Nuevo @Model.Entidad">
+                <i class="bi bi-plus-lg"></i>@Model.BotonNuevo.TrimStart('+', ' ')
+            </button>
+        </div>
+    }
+</div>

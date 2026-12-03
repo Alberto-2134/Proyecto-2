@@ -1,0 +1,47 @@
+@model TutorAsignatura
+
+<form asp-action="Guardar" method="post" data-ajax novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="TutorId" class="form-label"></label>
+            <select asp-for="TutorId" asp-items="ViewBag.Tutores" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="TutorId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AsignaturaId" class="form-label"></label>
+            <select asp-for="AsignaturaId" asp-items="ViewBag.Asignaturas" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="AsignaturaId" class="text-danger small"></span>
+        </div>
+        <div class="col-12 small text-muted">
+            Un tutor solo puede impartir asignaturas del área de su especialidad (se muestra entre paréntesis).
+        </div>
+        <div class="col-md-4">
+            <label asp-for="NivelDominio" class="form-label"></label>
+            <select asp-for="NivelDominio" asp-items="@(new SelectList(Catalogos.NivelesDominio))" class="form-select"></select>
+            <span asp-validation-for="NivelDominio" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="AniosExperiencia" class="form-label"></label>
+            <input asp-for="AniosExperiencia" class="form-control" />
+            <span asp-validation-for="AniosExperiencia" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="FechaAsignacion" class="form-label"></label>
+            <input asp-for="FechaAsignacion" type="date" class="form-control" />
+            <span asp-validation-for="FechaAsignacion" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input asp-for="Estado" class="form-check-input" />
+                <label asp-for="Estado" class="form-check-label">Activa</label>
+            </div>
+        </div>
+    </div>
+    <partial name="_BotonesForm" />
+</form>

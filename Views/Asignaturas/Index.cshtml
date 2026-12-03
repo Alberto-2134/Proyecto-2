@@ -1,0 +1,33 @@
+@model List<Asignatura>
+@{ ViewData["Title"] = "Asignaturas"; ViewData["Icono"] = "bi-journal-bookmark"; ViewData["Descripcion"] = "Catálogo de asignaturas por área de estudio y semestre."; }
+
+<partial name="_Encabezado" model='("Asignaturas", (string?)"+ Nueva asignatura", "asignatura")' />
+
+<div class="card card-tabla">
+<partial name="_BarraTabla" />
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tabla" data-paginar="10">
+    <thead class="table-light">
+        <tr><th>Código</th><th>Nombre</th><th>Área</th><th>Créditos</th><th>Semestre</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td><span class="badge bg-primary">@a.Codigo</span></td>
+            <td><span class="celda-principal">@a.Nombre</span><span class="celda-sub">@a.Descripcion</span></td>
+            <td>@a.Area</td>
+            <td>@a.Creditos</td>
+            <td>@(a.Nivel).º</td>
+            <td><span class="badge @Ui.BadgeActivo(a.Estado)">@(a.Estado ? "Activa" : "Inactiva")</span></td>
+            <td class="text-end text-nowrap"><partial name="_BotonesFila" model='(a.Id, a.Codigo + " " + a.Nombre, "asignatura")' /></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<div class="tabla-pie" data-paginacion-de="#tabla"></div>
+@if (!Model.Any()) { <partial name="_Vacio" model='"No hay asignaturas registradas."' /> }
+</div>
+
+<partial name="_ModalesCrud" model='"la asignatura"' />

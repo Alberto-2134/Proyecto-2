@@ -1,0 +1,49 @@
+@model LoginViewModel
+@{
+    Layout = "_LayoutPublico";
+    ViewData["Title"] = "Iniciar sesión";
+}
+<div class="acceso-caja">
+    <a class="acceso-marca marca-movil" asp-action="Login">
+        <partial name="_Logo" model='"movil"' />
+        <div><strong>Ecosistema Académico</strong><span>Plataforma de tutorías</span></div>
+    </a>
+
+    <h1 class="entrada">Bienvenido de nuevo</h1>
+    <p class="subtitulo entrada entrada-1">Inicia sesión con tu correo institucional para continuar.</p>
+
+    @if (TempData["Mensaje"] is string mensaje)
+    {
+        <div class="alert alert-success entrada"><i class="bi bi-check2-circle"></i><span>@mensaje</span></div>
+    }
+
+    <form asp-action="Login" method="post" novalidate class="entrada entrada-2">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Correo" class="form-label"></label>
+            <div class="campo-icono">
+                <i class="bi bi-envelope"></i>
+                <input asp-for="Correo" class="form-control" maxlength="@Reglas.CorreoMaximo" placeholder="nombre@dominio.com" autocomplete="username" autofocus />
+            </div>
+            <span asp-validation-for="Correo" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Password" class="form-label"></label>
+            <div class="campo-icono">
+                <i class="bi bi-lock"></i>
+                <input asp-for="Password" class="form-control" maxlength="@Reglas.PasswordMaximo" placeholder="••••••••" autocomplete="current-password" />
+                <button type="button" class="ver-clave" aria-label="Mostrar contraseña"><i class="bi bi-eye"></i></button>
+            </div>
+            <span asp-validation-for="Password" class="text-danger small"></span>
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg w-100 mt-2"><span>Entrar</span><i class="bi bi-arrow-right"></i></button>
+
+        <div class="aviso-seguridad">
+            <i class="bi bi-shield-lock"></i>
+            <span>Por seguridad, tras @Reglas.MaxIntentosLogin intentos fallidos el acceso se bloquea @Reglas.MinutosBloqueoLogin minutos.</span>
+        </div>
+    </form>
+
+    <div class="acceso-separador entrada entrada-3">¿Aún no tienes cuenta?</div>
+    <a class="btn btn-outline-secondary w-100 entrada entrada-3" asp-action="Register"><i class="bi bi-person-plus"></i>Crear una cuenta</a>
+</div>

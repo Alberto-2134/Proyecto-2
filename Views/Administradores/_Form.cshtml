@@ -1,0 +1,32 @@
+@model Administrador
+
+<form asp-action="Guardar" method="post" data-ajax novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <partial name="_CamposPersona" model="Model" />
+        <div class="col-md-4">
+            <label asp-for="Departamento" class="form-label"></label>
+            <input asp-for="Departamento" class="form-control" maxlength="60" />
+            <span asp-validation-for="Departamento" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="NivelAcceso" class="form-label"></label>
+            <select asp-for="NivelAcceso" asp-items="@(new SelectList(Catalogos.NivelesAcceso))" class="form-select"></select>
+            <span asp-validation-for="NivelAcceso" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Cargo" class="form-label"></label>
+            <input asp-for="Cargo" class="form-control" maxlength="60" />
+            <span asp-validation-for="Cargo" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input asp-for="Estado" class="form-check-input" />
+                <label asp-for="Estado" class="form-check-label">Cuenta activa</label>
+            </div>
+            <span asp-validation-for="Estado" class="text-danger small"></span>
+        </div>
+    </div>
+    <partial name="_BotonesForm" />
+</form>

@@ -1,0 +1,30 @@
+@model (string? Carrera, int Nivel, string ClaseCarrera, string ClaseSemestre)
+@* Carrera + semestre: la lista de semestres se limita a la duración de la carrera elegida *@
+@{ var duracion = Catalogos.DuracionCarrera(Model.Carrera); }
+<div class="@Model.ClaseCarrera">
+    <label class="form-label" for="Carrera">Carrera</label>
+    <select id="Carrera" name="Carrera" class="form-select" data-semestres-para="Nivel"
+            data-val="true" data-val-required="La carrera es obligatoria">
+        <option value="">-- Seleccione --</option>
+        @foreach (var c in Catalogos.SemestresPorCarrera)
+        {
+            <option value="@c.Key" data-semestres="@c.Value" selected="@(c.Key == Model.Carrera)">@c.Key (@c.Value semestres)</option>
+        }
+    </select>
+    @Html.ValidationMessage("Carrera", new { @class = "text-danger small" })
+</div>
+<div class="@Model.ClaseSemestre">
+    <label class="form-label" for="Nivel">Semestre</label>
+    <select id="Nivel" name="Nivel" class="form-select"
+            data-val="true" data-val-required="Elige el semestre">
+        @if (duracion == 0)
+        {
+            <option value="">Elige la carrera</option>
+        }
+        @for (int i = 1; i <= duracion; i++)
+        {
+            <option value="@i" selected="@(i == Model.Nivel)">@(i).º</option>
+        }
+    </select>
+    @Html.ValidationMessage("Nivel", new { @class = "text-danger small" })
+</div>

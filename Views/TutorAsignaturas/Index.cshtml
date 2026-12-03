@@ -1,0 +1,34 @@
+@model List<TutorAsignatura>
+@{ ViewData["Title"] = "Tutor-Asignatura"; ViewData["Icono"] = "bi-diagram-3"; ViewData["Descripcion"] = "Qué asignaturas puede impartir cada tutor según su especialidad."; }
+
+<partial name="_Encabezado" model='("Asignaturas por tutor", (string?)"+ Asignar asignatura", "asignación")' />
+
+<div class="card card-tabla">
+<partial name="_BarraTabla" />
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tabla" data-paginar="10">
+    <thead class="table-light">
+        <tr><th>Tutor</th><th>Especialidad</th><th>Asignatura</th><th>Dominio</th><th>Experiencia</th><th>Desde</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.Tutor?.Nombre @a.Tutor?.Apellido</td>
+            <td>@a.Tutor?.Especialidad</td>
+            <td>@a.Asignatura?.Codigo - @a.Asignatura?.Nombre</td>
+            <td>@a.NivelDominio</td>
+            <td>@a.AniosExperiencia años</td>
+            <td>@a.FechaAsignacion.ToString("dd/MM/yyyy")</td>
+            <td><span class="badge @Ui.BadgeActivo(a.Estado)">@(a.Estado ? "Activa" : "Inactiva")</span></td>
+            <td class="text-end text-nowrap"><partial name="_BotonesFila" model='(a.Id, a.Tutor?.Nombre + " - " + a.Asignatura?.Nombre, "asignación")' /></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<div class="tabla-pie" data-paginacion-de="#tabla"></div>
+@if (!Model.Any()) { <partial name="_Vacio" model='"No hay asignaciones registradas."' /> }
+</div>
+
+<partial name="_ModalesCrud" model='"la asignación"' />

@@ -1,0 +1,21 @@
+@* Mensajes de éxito y error como notificaciones flotantes *@
+<div class="notificaciones" id="notificaciones" aria-live="polite">
+    @if (TempData["Mensaje"] is string mensaje)
+    {
+        <div class="notificacion exito" role="status" data-duracion="7000">
+            <span class="icono"><i class="bi bi-check2-circle"></i></span>
+            <div><strong>Listo</strong>@mensaje</div>
+            <button type="button" class="cerrar" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+            <span class="tiempo"></span>
+        </div>
+    }
+    @if (TempData["Error"] is string error)
+    {
+        <div class="notificacion error" role="alert" data-duracion="12000">
+            <span class="icono"><i class="bi bi-exclamation-triangle"></i></span>
+            <div><strong>Atención</strong>@error</div>
+            <button type="button" class="cerrar" aria-label="Cerrar"><i class="bi bi-x-lg"></i></button>
+            <span class="tiempo"></span>
+        </div>
+    }
+</div>

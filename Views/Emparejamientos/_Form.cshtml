@@ -1,0 +1,48 @@
+@model Emparejamiento
+
+<form asp-action="Guardar" method="post" data-ajax novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="EstudianteId" class="form-label"></label>
+            <select asp-for="EstudianteId" asp-items="ViewBag.Estudiantes" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="EstudianteId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="AsignaturaId" class="form-label"></label>
+            <select asp-for="AsignaturaId" asp-items="ViewBag.Asignaturas" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="AsignaturaId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="TutorId" class="form-label"></label>
+            <select asp-for="TutorId" asp-items="ViewBag.Tutores" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="TutorId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Fecha" class="form-label"></label>
+            <input asp-for="Fecha" type="date" class="form-control" />
+            <span asp-validation-for="Fecha" class="text-danger small"></span>
+        </div>
+        <div class="col-md-3">
+            <label asp-for="Estado" class="form-label"></label>
+            <select asp-for="Estado" asp-items="@(new SelectList(EstadosEmparejamiento.Todos))" class="form-select"></select>
+            <span asp-validation-for="Estado" class="text-danger small"></span>
+        </div>
+        <div class="col-12 small text-muted">
+            @if (Model.Id != 0)
+            {
+                <span>Afinidad actual: <strong>@Model.PuntajeAfinidad.ToString("0.0")</strong>. </span>
+            }
+            El puntaje de afinidad lo calcula el sistema. Para que el sistema elija al mejor tutor, usa
+            <strong>Emparejar automáticamente</strong>.
+        </div>
+    </div>
+    <partial name="_BotonesForm" />
+</form>

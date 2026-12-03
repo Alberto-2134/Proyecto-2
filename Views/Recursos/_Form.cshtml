@@ -1,0 +1,60 @@
+@model RecursoAcademico
+@{ var esTutor = User.IsInRole(Roles.Tutor); }
+
+<form asp-action="Guardar" method="post" data-ajax novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-md-8">
+            <label asp-for="Titulo" class="form-label"></label>
+            <input asp-for="Titulo" class="form-control" maxlength="150" />
+            <span asp-validation-for="Titulo" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Tipo" class="form-label"></label>
+            <select asp-for="Tipo" asp-items="@(new SelectList(Catalogos.TiposRecurso))" class="form-select"></select>
+            <span asp-validation-for="Tipo" class="text-danger small"></span>
+        </div>
+        <div class="col-md-@(esTutor ? "6" : "4")">
+            <label asp-for="AsignaturaId" class="form-label"></label>
+            <select asp-for="AsignaturaId" asp-items="ViewBag.Asignaturas" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="AsignaturaId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-@(esTutor ? "6" : "4")">
+            <label asp-for="RepositorioId" class="form-label"></label>
+            <select asp-for="RepositorioId" asp-items="ViewBag.Repositorios" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="RepositorioId" class="text-danger small"></span>
+        </div>
+        @if (!esTutor)
+        {
+            <div class="col-md-4">
+                <label asp-for="TutorId" class="form-label"></label>
+                <select asp-for="TutorId" asp-items="ViewBag.Tutores" class="form-select">
+                    <option value="0">-- Seleccione --</option>
+                </select>
+                <span asp-validation-for="TutorId" class="text-danger small"></span>
+            </div>
+        }
+        <div class="col-md-8">
+            <label asp-for="UrlRuta" class="form-label"></label>
+            <input asp-for="UrlRuta" type="url" class="form-control" maxlength="300" placeholder="https://..." />
+            <span asp-validation-for="UrlRuta" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="FechaSubida" class="form-label"></label>
+            <input asp-for="FechaSubida" type="date" class="form-control" />
+            <span asp-validation-for="FechaSubida" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <div class="form-check">
+                <input asp-for="Estado" class="form-check-input" />
+                <label asp-for="Estado" class="form-check-label">Disponible para los estudiantes</label>
+            </div>
+        </div>
+    </div>
+    <partial name="_BotonesForm" />
+</form>

@@ -1,0 +1,172 @@
+@model PanelEstudianteViewModel
+@{
+    ViewData["Title"] = "Mi panel";
+    var tarjetas = new[]
+    {
+        (Titulo: "Promedio", Valor: Model.Promedio.ToString("0.0")),
+        (Titulo: "Tutorías vigentes", Valor: Model.TutoriasVigentes.ToString()),
+        (Titulo: "Recursos para ti", Valor: Model.Recursos.Count.ToString()),
+        (Titulo: "Próxima sesión", Valor: Model.ProximaSesion?.ToString("dd/MM/yyyy") ?? "—")
+    };
+    var iconos = new[] { (Icono: "bi-bar-chart", Tono: "tono-azul"), (Icono: "bi-person-check", Tono: "tono-verde"), (Icono: "bi-collection", Tono: "tono-cian"), (Icono: "bi-calendar-event", Tono: "tono-violeta") };
+}
+
+@functions {
+    string EtiquetaRiesgo(string r) => r switch
+    {
+        "Alto" => "Necesita refuerzo",
+        "Medio" => "En seguimiento",
+        _ => "Buen nivel"
+    };
+
+    string ClaseRiesgo(string r) => r switch
+    {
+        "Alto" => "bg-warning text-dark",
+        "Medio" => "bg-info text-dark",
+        _ => "bg-success"
+    };
+}
+
+<div class="bienvenida mb-4">
+    <div class="etiqueta">Mi panel</div>
+    <h1>Hola, @Model.NombreCompleto</h1>
+    <p>Consulta tus tutorías, tu progreso y los recursos recomendados para tus asignaturas.</p>
+    <div class="chips">
+        <span class="chip"><i class="bi bi-mortarboard"></i>@Model.Carrera</span>
+        <span class="chip"><i class="bi bi-calendar3"></i>@(Model.Nivel).º semestre de @Catalogos.DuracionCarrera(Model.Carrera)</span>
+    </div>
+</div>
+
+<div class="row g-3 mb-2">
+    @for (int i = 0; i < tarjetas.Length; i++)
+    {
+        var t = tarjetas[i];
+        <div class="col-6 col-lg-3 entrada entrada-@(i + 1)">
+            <div class="kpi">
+                <div class="kpi-cabecera">
+                    <span class="kpi-titulo">@t.Titulo</span>
+                    <span class="kpi-icono @iconos[i].Tono"><i class="bi @iconos[i].Icono"></i></span>
+                </div>
+                <div class="kpi-valor">@t.Valor</div>
+            </div>
+        </div>
+    }
+</div>
+
+<h2 class="seccion-titulo"><i class="bi bi-person-check text-primary"></i>Mis tutorías <span class="contador-seccion">@Model.Tutorias.Count</span></h2>
+@if (!Model.Tutorias.Any())
+{
+    <div class="card mb-4">
+        <div class="estado-vacio py-4">
+            <div class="icono"><i class="bi bi-person-check"></i></div>
+            <p>Aún no tienes un tutor asignado. Cuando se te asigne uno, aparecerá aquí con tu progreso.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="row g-3 mb-4">
+        @foreach (var t in Model.Tutorias)
+        {
+            <div class="col-md-6">
+                <div class="tutoria">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="persona">
+                                <span class="kpi-icono tono-azul"><i class="bi bi-journal-bookmark"></i></span>
+                                <div class="persona-texto">
+                                    <strong>@t.Asignatura</strong>
+                                    <span>Tutor: @t.Tutor</span>
+                                </div>
+                            </div>
+                            <span class="badge @Ui.BadgeEmparejamiento(t.Estado)">@t.Estado</span>
+                        </div>
+
+                        <div class="medidor mt-3">
+                            <div class="medidor-cabecera"><span class="small">Progreso</span><span class="small fw-semibold">@t.Progreso%</span></div>
+                            <div class="progress"><div class="progress-bar @(t.Progreso >= 100 ? "bg-success" : "")" style="width:@t.Progreso%"></div></div>
+                        </div>
+
+                        @if (t.CalificacionInicial != null && t.CalificacionActual != null)
+                        {
+                            <div class="dato"><i class="bi bi-graph-up-arrow"></i><span>Calificación: @t.CalificacionInicial?.ToString("0.#") <i class="bi bi-arrow-right"></i> <strong class="text-dark">@t.CalificacionActual?.ToString("0.#")</strong></span></div>
+                        }
+                        @if (!string.IsNullOrWhiteSpace(t.Disponibilidad))
+                        {
+                            <div class="dato"><i class="bi bi-clock"></i><span>Horario del tutor: @t.Disponibilidad</span></div>
+                        }
+                        @if (t.Estado != "Finalizado" && t.ProximaSesion >= DateTime.Today)
+                        {
+                            <div class="dato"><i class="bi bi-calendar-event"></i><span>Próxima sesión: <strong class="text-dark">@t.ProximaSesion?.ToString("dd/MM/yyyy")</strong></span></div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="card-titulo"><h2>Mis diagnósticos</h2><span class="kpi-icono tono-rojo"><i class="bi bi-clipboard2-pulse"></i></span></div>
+                @if (!Model.Diagnosticos.Any())
+                {
+                    <p class="text-muted mb-0">Todavía no tienes diagnósticos registrados.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var d in Model.Diagnosticos)
+                        {
+                            <li class="list-group-item bg-transparent px-0 border-light-subtle">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="fw-semibold">@d.Asignatura?.Nombre</span>
+                                    <span class="badge @ClaseRiesgo(d.NivelRiesgo)">@EtiquetaRiesgo(d.NivelRiesgo)</span>
+                                </div>
+                                <div class="small text-muted">@d.Fecha.ToString("dd/MM/yyyy")</div>
+                                <div class="small mt-1"><strong>Fortalezas:</strong> @d.Fortalezas</div>
+                                <div class="small"><strong>Por mejorar:</strong> @d.Debilidades</div>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="card-titulo"><h2>Recursos para ti</h2><span class="kpi-icono tono-cian"><i class="bi bi-collection"></i></span></div>
+                @if (!Model.Recursos.Any())
+                {
+                    <p class="text-muted mb-0">Aún no hay recursos para tus asignaturas.</p>
+                }
+                else
+                {
+                    <ul class="list-group list-group-flush">
+                        @foreach (var r in Model.Recursos)
+                        {
+                            <li class="list-group-item bg-transparent px-0 border-light-subtle d-flex justify-content-between align-items-center">
+                                <div>
+                                    <div class="fw-semibold">@r.Titulo</div>
+                                    <div class="small text-muted">@r.Tipo &middot; @r.Asignatura?.Nombre</div>
+                                </div>
+                                @if (r.UrlRuta.StartsWith("http"))
+                                {
+                                    <a class="btn btn-sm btn-outline-primary" href="@r.UrlRuta" target="_blank" rel="noopener">Abrir<i class="bi bi-box-arrow-up-right"></i></a>
+                                }
+                                else
+                                {
+                                    <span class="small text-muted">@r.UrlRuta</span>
+                                }
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+</div>

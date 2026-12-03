@@ -1,0 +1,47 @@
+@model SeguimientoAcademico
+
+<form asp-action="Guardar" method="post" data-ajax novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <div class="col-12">
+            <label asp-for="EmparejamientoId" class="form-label"></label>
+            <select asp-for="EmparejamientoId" asp-items="ViewBag.Emparejamientos" class="form-select">
+                <option value="0">-- Seleccione --</option>
+            </select>
+            <span asp-validation-for="EmparejamientoId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Fecha" class="form-label"></label>
+            <input asp-for="Fecha" type="date" class="form-control" />
+            <span asp-validation-for="Fecha" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="Progreso" class="form-label">Progreso (0 a 100 %)</label>
+            <input asp-for="Progreso" class="form-control" />
+            <span asp-validation-for="Progreso" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="ProximaSesion" class="form-label"></label>
+            <input asp-for="ProximaSesion" type="date" class="form-control" />
+            <span asp-validation-for="ProximaSesion" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CalificacionAntes" class="form-label">Calificación antes (0 a 100)</label>
+            <input asp-for="CalificacionAntes" class="form-control" inputmode="decimal" />
+            <span asp-validation-for="CalificacionAntes" class="text-danger small"></span>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="CalificacionDespues" class="form-label">Calificación después (0 a 100)</label>
+            <input asp-for="CalificacionDespues" class="form-control" inputmode="decimal" />
+            <span asp-validation-for="CalificacionDespues" class="text-danger small"></span>
+        </div>
+        <div class="col-12">
+            <label asp-for="Observaciones" class="form-label"></label>
+            <textarea asp-for="Observaciones" class="form-control" rows="2" maxlength="500"></textarea>
+            <span asp-validation-for="Observaciones" class="text-danger small"></span>
+        </div>
+        <div class="col-12 small text-muted">Con un progreso de 100 % la tutoría se marca como finalizada.</div>
+    </div>
+    <partial name="_BotonesForm" />
+</form>

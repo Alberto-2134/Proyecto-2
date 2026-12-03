@@ -1,0 +1,11 @@
+@{
+    int codigo = ViewBag.Codigo ?? 0;
+    ViewData["Title"] = codigo == 404 ? "Página no encontrada" : "Error";
+}
+
+<div class="pagina-estado">
+    <div class="codigo">@codigo</div>
+    <h3 class="mt-3">@(codigo == 404 ? "La página que buscas no existe" : codigo == 400 ? "La solicitud no es válida" : "No se pudo completar la solicitud")</h3>
+    <p class="text-muted">@(codigo == 400 ? "Recarga la página e intenta de nuevo." : "Revisa la dirección o vuelve al inicio.")</p>
+    <a class="btn btn-primary mt-2" asp-controller="Home" asp-action="Index"><i class="bi bi-grid-1x2"></i>Volver al inicio</a>
+</div>

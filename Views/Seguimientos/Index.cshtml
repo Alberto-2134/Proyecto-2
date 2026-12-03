@@ -1,0 +1,40 @@
+@model List<SeguimientoAcademico>
+@{
+    var esTutor = User.IsInRole(Roles.Tutor);
+    ViewData["Title"] = "Seguimientos"; ViewData["Icono"] = "bi-graph-up-arrow"; ViewData["Descripcion"] = esTutor ? "Registra y consulta el avance de tus estudiantes." : "Avance de cada tutoría: progreso, calificaciones y próximas sesiones.";
+}
+
+<partial name="_Encabezado" model='(esTutor ? "Seguimientos de mis estudiantes" : "Seguimientos académicos", (string?)"+ Nuevo seguimiento", "seguimiento")' />
+
+<div class="card card-tabla">
+<partial name="_BarraTabla" />
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tabla" data-paginar="10">
+    <thead class="table-light">
+       <tr><th>Fecha</th><th>Estudiante</th>@if (!esTutor){<th>Tutor</th>}<th>Asignatura</th><th>Progreso</th><th>Calificación</th><th>Próxima sesión</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td>@a.Fecha.ToString("dd/MM/yyyy")</td>
+            <td><div class="persona"><span class="avatar">@Ui.Iniciales(a.Emparejamiento?.Estudiante?.Nombre, a.Emparejamiento?.Estudiante?.Apellido)</span><div class="persona-texto"><strong>@a.Emparejamiento?.Estudiante?.Nombre @a.Emparejamiento?.Estudiante?.Apellido</strong></div></div></td>
+            @if (!esTutor) { <td>@a.Emparejamiento?.Tutor?.Nombre @a.Emparejamiento?.Tutor?.Apellido</td> }
+            <td>@a.Emparejamiento?.Asignatura?.Nombre</td>
+            <td style="min-width:130px;">
+                <div class="medidor-cabecera mb-1"><span class="small fw-semibold">@a.Progreso%</span></div>
+                <div class="progress" style="height:6px;"><div class="progress-bar @(a.Progreso >= 100 ? "bg-success" : "")" style="width:@a.Progreso%"></div></div>
+            </td>
+            <td class="text-nowrap">@a.CalificacionAntes.ToString("0.#") <i class="bi bi-arrow-right text-muted mx-1"></i><strong class="@(a.CalificacionDespues >= a.CalificacionAntes ? "texto-exito" : "texto-peligro")">@a.CalificacionDespues.ToString("0.#")</strong></td>
+            <td>@(a.ProximaSesion?.ToString("dd/MM/yyyy") ?? "-")</td>
+            <td class="text-end text-nowrap"><partial name="_BotonesFila" model='(a.Id, a.Emparejamiento?.Estudiante?.Nombre + " del " + a.Fecha.ToString("dd/MM/yyyy"), "seguimiento")' /></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<div class="tabla-pie" data-paginacion-de="#tabla"></div>
+@if (!Model.Any()) { <partial name="_Vacio" model='"No hay seguimientos registrados."' /> }
+</div>
+
+<partial name="_ModalesCrud" model='"el seguimiento de"' />

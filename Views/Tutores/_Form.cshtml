@@ -1,0 +1,39 @@
+@model Tutor
+
+<form asp-action="Guardar" method="post" data-ajax novalidate>
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <div class="row g-3">
+        <partial name="_CamposPersona" model="Model" />
+        <div class="col-md-6">
+            <label asp-for="Especialidad" class="form-label"></label>
+            <select asp-for="Especialidad" asp-items="@(new SelectList(Catalogos.Areas))" class="form-select">
+                <option value="">-- Seleccione el área --</option>
+            </select>
+            <span asp-validation-for="Especialidad" class="text-danger small"></span>
+            <div class="form-text">Solo podrá impartir asignaturas de esta área.</div>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Disponibilidad" class="form-label"></label>
+            <input asp-for="Disponibilidad" class="form-control" maxlength="100" placeholder="Ej: Lunes y miércoles 2-4 pm" />
+            <span asp-validation-for="Disponibilidad" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CalificacionPromedio" class="form-label"></label>
+            <input asp-for="CalificacionPromedio" class="form-control" inputmode="decimal" />
+            <span asp-validation-for="CalificacionPromedio" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4">
+            <label asp-for="CapacidadMaxima" class="form-label"></label>
+            <input asp-for="CapacidadMaxima" class="form-control" />
+            <span asp-validation-for="CapacidadMaxima" class="text-danger small"></span>
+        </div>
+        <div class="col-md-4 d-flex align-items-end">
+            <div class="form-check mb-2">
+                <input asp-for="Estado" class="form-check-input" />
+                <label asp-for="Estado" class="form-check-label">Cuenta activa (aprobada)</label>
+            </div>
+        </div>
+    </div>
+    <partial name="_BotonesForm" />
+</form>

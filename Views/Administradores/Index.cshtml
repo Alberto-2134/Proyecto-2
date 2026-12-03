@@ -1,0 +1,31 @@
+@model List<Administrador>
+@{ ViewData["Title"] = "Administradores"; ViewData["Icono"] = "bi-person-gear"; ViewData["Descripcion"] = "Cuentas con acceso completo a la gestión del sistema."; }
+
+<partial name="_Encabezado" model='("Administradores", (string?)"+ Nuevo administrador", "administrador")' />
+
+<div class="card card-tabla">
+<partial name="_BarraTabla" />
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tabla" data-paginar="10">
+    <thead class="table-light">
+        <tr><th>Administrador</th><th>Departamento</th><th>Cargo</th><th>Nivel de acceso</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        <tr>
+            <td><div class="persona"><span class="avatar">@Ui.Iniciales(a.Nombre, a.Apellido)</span><div class="persona-texto"><strong>@a.Nombre @a.Apellido</strong><span>@a.Correo</span></div></div></td>
+            <td>@a.Departamento</td>
+            <td>@a.Cargo</td>
+            <td>@a.NivelAcceso</td>
+            <td><span class="badge @Ui.BadgeActivo(a.Estado)">@(a.Estado ? "Activo" : "Inactivo")</span></td>
+            <td class="text-end text-nowrap"><partial name="_BotonesFila" model='(a.Id, a.Nombre + " " + a.Apellido, "administrador")' /></td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<div class="tabla-pie" data-paginacion-de="#tabla"></div>
+</div>
+
+<partial name="_ModalesCrud" model='"al administrador"' />

@@ -1,0 +1,48 @@
+@model List<Tutor>
+@{
+    ViewData["Title"] = "Tutores"; ViewData["Icono"] = "bi-person-badge"; ViewData["Descripcion"] = "Tutores, su especialidad, disponibilidad y carga de estudiantes.";
+    var cargas = (Dictionary<int, int>)ViewBag.Cargas;
+}
+
+<partial name="_Encabezado" model='("Tutores", (string?)"+ Nuevo tutor", "tutor")' />
+
+<div class="card card-tabla">
+<partial name="_BarraTabla" />
+<div class="table-responsive">
+<table class="table table-hover align-middle" id="tabla" data-paginar="10">
+    <thead class="table-light">
+        <tr><th>Tutor</th><th>Especialidad</th><th>Disponibilidad</th><th>Calificación</th><th>Carga</th><th>Estado</th><th></th></tr>
+    </thead>
+    <tbody>
+    @foreach (var a in Model)
+    {
+        var carga = cargas.GetValueOrDefault(a.Id, 0);
+        <tr>
+            <td><div class="persona"><span class="avatar">@Ui.Iniciales(a.Nombre, a.Apellido)</span><div class="persona-texto"><strong>@a.Nombre @a.Apellido</strong><span>@a.Correo</span></div></div></td>
+            <td>@a.Especialidad</td>
+            <td class="small">@a.Disponibilidad</td>
+            <td><i class="bi bi-star-fill text-warning me-1 small"></i>@a.CalificacionPromedio.ToString("0.0")</td>
+            <td style="min-width:120px;">
+                <div class="medidor-cabecera mb-1"><span class="small">@carga de @a.CapacidadMaxima</span></div>
+                <div class="progress" style="height:6px;"><div class="progress-bar @(carga >= a.CapacidadMaxima ? "bg-danger" : carga * 10 >= a.CapacidadMaxima * 7 ? "bg-warning" : "bg-success")" style="width:@(a.CapacidadMaxima > 0 ? Math.Min(100, carga * 100 / a.CapacidadMaxima) : 0)%"></div></div>
+            </td>
+            <td><span class="badge @(a.Estado ? "bg-success" : "bg-warning text-dark")">@(a.Estado ? "Activo" : "Pendiente / inactivo")</span></td>
+            <td class="text-end text-nowrap">
+                @if (!a.Estado)
+                {
+                    <form asp-action="Aprobar" asp-route-id="@a.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-sm btn-success me-1"><i class="bi bi-check2"></i>Aprobar</button>
+                    </form>
+                }
+                <partial name="_BotonesFila" model='(a.Id, a.Nombre + " " + a.Apellido, "tutor")' />
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<div class="tabla-pie" data-paginacion-de="#tabla"></div>
+@if (!Model.Any()) { <partial name="_Vacio" model='"No hay tutores registrados."' /> }
+</div>
+
+<partial name="_ModalesCrud" model='"al tutor"' />

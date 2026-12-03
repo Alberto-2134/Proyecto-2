@@ -1,0 +1,196 @@
+@model PanelTutorViewModel
+@{
+    ViewData["Title"] = "Mi panel";
+    var tarjetas = new[]
+    {
+        (Titulo: "Estudiantes vigentes", Valor: $"{Model.Vigentes} / {Model.Capacidad}", Icono: "bi-people", Tono: "tono-azul"),
+        (Titulo: "Por aceptar", Valor: Model.Pendientes.Count.ToString(), Icono: "bi-hourglass-split", Tono: "tono-ambar"),
+        (Titulo: "Tutorías finalizadas", Valor: Model.Finalizadas.Count.ToString(), Icono: "bi-award", Tono: "tono-verde"),
+        (Titulo: "Próxima sesión", Valor: Model.ProximaSesion?.ToString("dd/MM/yyyy") ?? "—", Icono: "bi-calendar-event", Tono: "tono-violeta")
+    };
+}
+
+<div class="bienvenida mb-4">
+    <div class="etiqueta">Panel del tutor</div>
+    <h1>Hola, @Model.NombreCompleto</h1>
+    <p>Gestiona tus tutorías, registra el avance de tus estudiantes y comparte recursos.</p>
+    <div class="chips">
+        <span class="chip"><i class="bi bi-mortarboard"></i>Especialidad: @Model.Especialidad</span>
+        <span class="chip"><i class="bi bi-star-fill"></i>Calificación @Model.Calificacion.ToString("0.0") / 5</span>
+        <span class="chip"><i class="bi bi-clock"></i>@Model.Disponibilidad</span>
+    </div>
+</div>
+
+<div class="row g-3 mb-2">
+    @for (int i = 0; i < tarjetas.Length; i++)
+    {
+        var t = tarjetas[i];
+        <div class="col-6 col-lg-3 entrada entrada-@(i + 1)">
+            <div class="kpi">
+                <div class="kpi-cabecera">
+                    <span class="kpi-titulo">@t.Titulo</span>
+                    <span class="kpi-icono @t.Tono"><i class="bi @t.Icono"></i></span>
+                </div>
+                <div class="kpi-valor">@t.Valor</div>
+            </div>
+        </div>
+    }
+</div>
+
+<div>
+    @if (Model.Pendientes.Any())
+    {
+        <h2 class="seccion-titulo"><i class="bi bi-hourglass-split text-warning"></i>Tutorías por aceptar <span class="contador-seccion">@Model.Pendientes.Count</span></h2>
+        <div class="row g-3">
+            @foreach (var p in Model.Pendientes)
+            {
+                <div class="col-md-6">
+                    <div class="tutoria pendiente">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="persona">
+                                <span class="avatar">@Ui.Iniciales(p.Estudiante)</span>
+                                <div class="persona-texto">
+                                    <strong>@p.Estudiante</strong>
+                                    <span>@p.Matricula &middot; @p.Carrera &middot; @p.Correo</span>
+                                </div>
+                            </div>
+                            <span class="badge bg-primary text-nowrap">Afinidad @p.Afinidad.ToString("0.0")</span>
+                        </div>
+                        <div class="dato"><i class="bi bi-journal-bookmark"></i><span><strong class="text-dark">@p.Asignatura</strong>
+                            @if (p.NivelRiesgo != null)
+                            {
+                                <span class="badge @Ui.BadgeRiesgo(p.NivelRiesgo) ms-1">Riesgo @p.NivelRiesgo</span>
+                            }
+                        </span></div>
+                        @if (!string.IsNullOrWhiteSpace(p.Debilidades))
+                        {
+                            <div class="dato"><i class="bi bi-bullseye"></i><span><strong>Necesita reforzar:</strong> @p.Debilidades</span></div>
+                        }
+                        <div class="d-flex gap-2 mt-3">
+                            <form asp-controller="Tutorias" asp-action="Aceptar" asp-route-id="@p.EmparejamientoId" method="post">
+                                <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check2"></i>Aceptar</button>
+                            </form>
+                            <form asp-controller="Tutorias" asp-action="Rechazar" asp-route-id="@p.EmparejamientoId" method="post"
+                                  data-confirmar="Si la rechazas, el sistema la asignará automáticamente a otro tutor.">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-lg"></i>Rechazar</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <h2 class="seccion-titulo"><i class="bi bi-people text-primary"></i>Mis estudiantes <span class="contador-seccion">@Model.Activos.Count</span></h2>
+    @if (!Model.Activos.Any())
+    {
+        <div class="card mb-2">
+            <div class="estado-vacio py-4">
+                <div class="icono"><i class="bi bi-people"></i></div>
+                <p>No tienes tutorías activas en este momento.</p>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row g-3">
+            @foreach (var a in Model.Activos)
+            {
+                <div class="col-md-6">
+                    <div class="tutoria">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            <div class="persona">
+                                <span class="avatar">@Ui.Iniciales(a.Estudiante)</span>
+                                <div class="persona-texto">
+                                    <strong>@a.Estudiante</strong>
+                                    <span>@a.Asignatura &middot; @a.Carrera &middot; @a.Correo</span>
+                                </div>
+                            </div>
+                            @if (a.NivelRiesgo != null)
+                            {
+                                <span class="badge @Ui.BadgeRiesgo(a.NivelRiesgo) text-nowrap">Riesgo @a.NivelRiesgo</span>
+                            }
+                        </div>
+                        <div class="medidor mt-3">
+                            <div class="medidor-cabecera">
+                                <span class="small">Progreso (@a.Sesiones @(a.Sesiones == 1 ? "sesión" : "sesiones"))</span><span class="small fw-semibold">@a.Progreso%</span>
+                            </div>
+                            <div class="progress"><div class="progress-bar" style="width:@a.Progreso%"></div></div>
+                        </div>
+                        @if (a.CalificacionInicial != null)
+                        {
+                            <div class="dato"><i class="bi bi-graph-up-arrow"></i><span>Calificación: @a.CalificacionInicial?.ToString("0.#") <i class="bi bi-arrow-right"></i> <strong class="text-dark">@a.CalificacionActual?.ToString("0.#")</strong></span></div>
+                        }
+                        @if (a.ProximaSesion != null)
+                        {
+                            <div class="dato"><i class="bi bi-calendar-event"></i><span>Próxima sesión: <strong class="text-dark">@a.ProximaSesion?.ToString("dd/MM/yyyy")</strong></span></div>
+                        }
+                        <button type="button" class="btn btn-sm btn-primary mt-3"
+                                data-form-url="@Url.Action("Formulario", "Seguimientos", new { emparejamientoId = a.EmparejamientoId })"
+                                data-titulo="Registrar seguimiento de @a.Estudiante"><i class="bi bi-plus-lg"></i>Registrar seguimiento</button>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    <div class="row g-3 mt-2">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="card-titulo"><h2>Asignaturas que imparto</h2><span class="kpi-icono tono-azul"><i class="bi bi-journal-bookmark"></i></span></div>
+                    @if (!Model.Asignaturas.Any())
+                    {
+                        <p class="text-muted mb-0">Aún no tienes asignaturas asignadas. Un administrador debe asignártelas.</p>
+                    }
+                    else
+                    {
+                        <ul class="lista-limpia">
+                            @foreach (var s in Model.Asignaturas)
+                            {
+                                <li class="lista-item"><span><i class="bi bi-book text-muted me-2"></i>@s</span></li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <div class="card-titulo"><h2>Tutorías finalizadas</h2><span class="kpi-icono tono-verde"><i class="bi bi-award"></i></span></div>
+                    @if (!Model.Finalizadas.Any())
+                    {
+                        <p class="text-muted">Todavía no has finalizado ninguna tutoría.</p>
+                    }
+                    else
+                    {
+                        <ul class="lista-limpia mb-3">
+                            @foreach (var f in Model.Finalizadas)
+                            {
+                                <li class="lista-item">
+                                    <span>@f.Estudiante &middot; <span class="text-muted">@f.Asignatura</span></span>
+                                    <span class="small text-nowrap">@f.CalificacionInicial?.ToString("0.#") <i class="bi bi-arrow-right text-muted"></i> <strong class="texto-exito">@f.CalificacionActual?.ToString("0.#")</strong></span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                    <a class="btn btn-sm btn-outline-primary" asp-controller="Recursos" asp-action="Index"><i class="bi bi-collection"></i>Mis recursos (@Model.TotalRecursos)</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Modal para registrar seguimientos desde el panel *@
+<div class="modal fade" id="modalForm" tabindex="-1" aria-labelledby="modalFormTitulo" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><span class="modal-icono"><i class="bi bi-graph-up-arrow"></i></span><span id="modalFormTitulo"></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+</div>

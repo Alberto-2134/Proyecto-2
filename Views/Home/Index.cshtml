@@ -1,0 +1,284 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Panel de control";
+    var tarjetas = new[]
+    {
+        (Titulo: "Estudiantes activos", Valor: Model.TotalEstudiantes.ToString(), Icono: "bi-people", Tono: "tono-azul", Pie: "Con cuenta habilitada"),
+        (Titulo: "Tutores activos", Valor: Model.TotalTutores.ToString(), Icono: "bi-person-badge", Tono: "tono-violeta", Pie: "Disponibles para tutorías"),
+        (Titulo: "En riesgo", Valor: Model.EstudiantesEnRiesgo.ToString(), Icono: "bi-exclamation-triangle", Tono: "tono-rojo", Pie: "Con diagnóstico de riesgo alto"),
+        (Titulo: "Emparejamientos activos", Valor: Model.EmparejamientosActivos.ToString(), Icono: "bi-link-45deg", Tono: "tono-verde", Pie: "Tutorías en curso"),
+        (Titulo: "Recursos", Valor: Model.TotalRecursos.ToString(), Icono: "bi-collection", Tono: "tono-cian", Pie: "Materiales disponibles"),
+        (Titulo: "Mejora promedio", Valor: Model.MejoraPromedio.ToString("+0.0;-0.0;0.0"), Icono: "bi-graph-up-arrow", Tono: "tono-ambar", Pie: "Puntos ganados por sesión")
+    };
+    var totalDiagnosticos = Model.RiesgoBajo + Model.RiesgoMedio + Model.RiesgoAlto;
+    var totalEmparejamientos = Model.EmpPendientes + Model.EmpActivos + Model.EmpFinalizados + Model.EmpCancelados;
+}
+
+<div class="pagina-encabezado">
+    <div class="pagina-encabezado-titulo">
+        <span class="pagina-icono"><i class="bi bi-grid-1x2"></i></span>
+        <div>
+            <h1>Panel de control</h1>
+            <p>Resumen del estado académico y de las tutorías.</p>
+        </div>
+    </div>
+    <div class="pagina-acciones">
+        <a class="btn btn-outline-secondary" asp-controller="Diagnosticos" asp-action="Index"><i class="bi bi-clipboard2-pulse"></i>Diagnósticos</a>
+        <a class="btn btn-primary" asp-controller="Emparejamientos" asp-action="Index"><i class="bi bi-link-45deg"></i>Emparejamientos</a>
+    </div>
+</div>
+
+<div>
+    @if (Model.TutoresPendientes.Any())
+    {
+        <div class="card mb-4 entrada" style="border-left:4px solid #f59e0b;">
+            <div class="card-body">
+                <div class="card-titulo">
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="kpi-icono tono-ambar"><i class="bi bi-hourglass-split"></i></span>
+                        <div>
+                            <h2>Tutores pendientes de aprobación (@Model.TutoresPendientes.Count)</h2>
+                            <p>Se registraron y esperan que un administrador active su cuenta.</p>
+                        </div>
+                    </div>
+                </div>
+                <ul class="lista-limpia">
+                    @foreach (var t in Model.TutoresPendientes)
+                    {
+                        <li class="lista-item flex-wrap">
+                            <div class="persona">
+                                <span class="avatar">@Ui.Iniciales(t.Nombre, t.Apellido)</span>
+                                <div class="persona-texto">
+                                    <strong>@t.Nombre @t.Apellido</strong>
+                                    <span>@t.Correo &middot; Especialidad: @t.Especialidad &middot; Registrado el @t.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                                </div>
+                            </div>
+                            <form asp-controller="Tutores" asp-action="Aprobar" asp-route-id="@t.Id" asp-route-volver="inicio" method="post">
+                                <button type="submit" class="btn btn-sm btn-success"><i class="bi bi-check2"></i>Aprobar</button>
+                            </form>
+                        </li>
+                    }
+                </ul>
+            </div>
+        </div>
+    }
+
+    <div class="row g-3 mb-4">
+        @for (int i = 0; i < tarjetas.Length; i++)
+        {
+            var t = tarjetas[i];
+            <div class="col-6 col-md-4 col-xxl-2 entrada entrada-@(i + 1)">
+                <div class="kpi">
+                    <div class="kpi-cabecera">
+                        <span class="kpi-titulo">@t.Titulo</span>
+                        <span class="kpi-icono @t.Tono"><i class="bi @t.Icono"></i></span>
+                    </div>
+                    <div class="kpi-valor">@t.Valor</div>
+                    <div class="kpi-pie">@t.Pie</div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="card-titulo">
+                    <div>
+                        <h2>Diagnósticos por nivel de riesgo</h2>
+                        <p>@totalDiagnosticos diagnóstico(s) registrados</p>
+                    </div>
+                    <span class="kpi-icono tono-rojo"><i class="bi bi-clipboard2-pulse"></i></span>
+                </div>
+                @if (totalDiagnosticos == 0)
+                {
+                    <partial name="_Vacio" model='"Aún no hay diagnósticos registrados."' />
+                }
+                else
+                {
+                    <div class="grafica" style="height:180px;"><canvas id="riesgoChart" role="img" aria-label="Diagnósticos: @Model.RiesgoBajo bajo, @Model.RiesgoMedio medio, @Model.RiesgoAlto alto"></canvas></div>
+                    <div class="leyenda-riesgo">
+                        <span><i style="background:#0aac23"></i>Bajo: <strong>@Model.RiesgoBajo</strong></span>
+                        <span><i style="background:#fbb315"></i>Medio: <strong>@Model.RiesgoMedio</strong></span>
+                        <span><i style="background:#dc3c3d"></i>Alto: <strong>@Model.RiesgoAlto</strong></span>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="card-titulo">
+                    <div>
+                        <h2>Emparejamientos por estado</h2>
+                        <p>@totalEmparejamientos emparejamiento(s) en total</p>
+                    </div>
+                    <span class="kpi-icono tono-azul"><i class="bi bi-link-45deg"></i></span>
+                </div>
+                @if (totalEmparejamientos == 0)
+                {
+                    <partial name="_Vacio" model='"Aún no hay emparejamientos."' />
+                }
+                else
+                {
+                    <div class="grafica"><canvas id="empChart" role="img" aria-label="Emparejamientos: @Model.EmpPendientes pendientes, @Model.EmpActivos activos, @Model.EmpFinalizados finalizados, @Model.EmpCancelados cancelados"></canvas></div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="card-titulo">
+                    <div>
+                        <h2>Estudiantes en riesgo sin tutor</h2>
+                        <p>Necesitan intervención y aún no tienen tutoría vigente</p>
+                    </div>
+                    @if (Model.EstudiantesSinTutor.Any())
+                    {
+                        <form asp-controller="Emparejamientos" asp-action="EmparejarEnRiesgo" asp-route-volver="inicio" method="post">
+                            <button type="submit" class="btn btn-sm btn-success text-nowrap"><i class="bi bi-magic"></i>Asignar tutores automáticamente</button>
+                        </form>
+                    }
+                </div>
+                @if (!Model.EstudiantesSinTutor.Any())
+                {
+                    <div class="estado-vacio py-4">
+                        <div class="icono tono-verde"><i class="bi bi-check2-all"></i></div>
+                        <p>Todos los estudiantes en riesgo ya tienen tutor.</p>
+                    </div>
+                }
+                else
+                {
+                    <ul class="lista-limpia">
+                        @foreach (var e in Model.EstudiantesSinTutor)
+                        {
+                            <li class="lista-item">
+                                <div class="persona">
+                                    <span class="avatar" style="background:linear-gradient(135deg,#f87171,#dc2626);">@Ui.Iniciales(e.Nombre, e.Apellido)</span>
+                                    <div class="persona-texto">
+                                        <strong>@e.Nombre @e.Apellido</strong>
+                                        <span>@e.Carrera &middot; @(e.Nivel).º semestre</span>
+                                    </div>
+                                </div>
+                                <span class="badge bg-danger">Promedio @e.Promedio.ToString("0.0")</span>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="card-titulo">
+                    <div>
+                        <h2>Carga de tutores</h2>
+                        <p>Estudiantes vigentes frente a su capacidad</p>
+                    </div>
+                    <a class="btn btn-sm btn-outline-secondary" asp-controller="Tutores" asp-action="Index">Ver todos<i class="bi bi-arrow-right"></i></a>
+                </div>
+                @if (!Model.CargaTutores.Any())
+                {
+                    <partial name="_Vacio" model='"Aún no hay tutores registrados."' />
+                }
+                @foreach (var c in Model.CargaTutores)
+                {
+                    var pct = c.Capacidad > 0 ? (int)Math.Round(100.0 * c.Activos / c.Capacidad) : 0;
+                    <div class="medidor">
+                        <div class="medidor-cabecera">
+                            <span>@c.Nombre</span>
+                            <span>@c.Activos / @c.Capacidad</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar @(pct >= 100 ? "bg-danger" : pct >= 70 ? "bg-warning" : "bg-success")" style="width:@Math.Min(pct, 100)%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script src="~/lib/chart.js/chart.umd.js"></script>
+<script>
+    (function () {
+        if (typeof Chart === 'undefined') return;
+        var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+        Chart.defaults.font.size = 12;
+        Chart.defaults.color = '#64748b';
+        Chart.defaults.animation = reducido ? false : { duration: 700, easing: 'easeOutQuart' };
+        var tooltip = {
+            backgroundColor: '#0b1b36',
+            titleColor: '#fff',
+            bodyColor: '#dbe4f3',
+            padding: 10,
+            cornerRadius: 8,
+            displayColors: true,
+            boxPadding: 4
+        };
+
+        // Riesgo: barras horizontales en orden Bajo → Medio → Alto, colores de estado
+        var riesgo = document.getElementById('riesgoChart');
+        if (riesgo) new Chart(riesgo, {
+            type: 'bar',
+            data: {
+                labels: ['Bajo', 'Medio', 'Alto'],
+                datasets: [{
+                    label: 'Diagnósticos',
+                    data: [@Model.RiesgoBajo, @Model.RiesgoMedio, @Model.RiesgoAlto],
+                    backgroundColor: ['#0aac23', '#fbb315', '#dc3c3d'],
+                    borderRadius: 4,
+                    borderSkipped: 'start',
+                    barPercentage: .62,
+                    categoryPercentage: .9
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: tooltip },
+                scales: {
+                    x: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef1f5' }, border: { display: false } },
+                    y: { grid: { display: false }, border: { color: '#e3e8ef' }, ticks: { color: '#334155', font: { weight: 600 } } }
+                }
+            }
+        });
+
+        // Emparejamientos: una sola serie, un solo color
+        var emp = document.getElementById('empChart');
+        if (emp) new Chart(emp, {
+            type: 'bar',
+            data: {
+                labels: ['Pendiente', 'Activo', 'Finalizado', 'Cancelado'],
+                datasets: [{
+                    label: 'Emparejamientos',
+                    data: [@Model.EmpPendientes, @Model.EmpActivos, @Model.EmpFinalizados, @Model.EmpCancelados],
+                    backgroundColor: '#1d4ed8',
+                    hoverBackgroundColor: '#1e40af',
+                    borderRadius: 4,
+                    borderSkipped: 'start',
+                    maxBarThickness: 56
+                }]
+            },
+            options: {
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: tooltip },
+                scales: {
+                    y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: '#eef1f5' }, border: { display: false } },
+                    x: { grid: { display: false }, border: { color: '#e3e8ef' }, ticks: { color: '#334155', font: { weight: 600 } } }
+                }
+            }
+        });
+    })();
+</script>
+}
